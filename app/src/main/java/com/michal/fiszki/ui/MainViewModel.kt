@@ -64,6 +64,9 @@ class MainViewModel(
     private val _basketWords = MutableStateFlow<List<Word>>(emptyList())
     val basketWords: StateFlow<List<Word>> = _basketWords.asStateFlow()
 
+    val basketThemeNames = themeRepository.getBasketThemeNames()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     private val _progress = MutableStateFlow<Map<Int, List<ThemeProgressEntity>>>(emptyMap())
     val progress: StateFlow<Map<Int, List<ThemeProgressEntity>>> = _progress.asStateFlow()
 

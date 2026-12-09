@@ -400,6 +400,11 @@ fun MainScreen(viewModel: MainViewModel, onVolumeControlsChanged: (Boolean) -> U
         }
 
         flashcardWords != null -> {
+            val basketThemeNames = if (isBasketMode) {
+                viewModel.basketThemeNames.collectAsState().value
+            } else {
+                emptyMap()
+            }
             val subTheme = if (isBasketMode) {
                 basketThemes.getOrNull(selectedSubThemePartIndex ?: 0)
             } else {
@@ -421,6 +426,7 @@ fun MainScreen(viewModel: MainViewModel, onVolumeControlsChanged: (Boolean) -> U
                     isTestModeInitially = isTestMode,
                     isUnlearnedSessionInitially = isUnlearnedSession,
                     isBasket = isBasketMode,
+                    basketThemeNames = basketThemeNames,
                     onBack = { navigateBack() },
                     onWordLearned = { word, learned ->
                         if (isBasketMode) {

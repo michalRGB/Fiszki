@@ -19,6 +19,9 @@ interface ThemeDao {
     @Query("SELECT * FROM themes ORDER BY position ASC")
     suspend fun getAllThemesSuspend(): List<ThemeEntity>
 
+    @Query("SELECT * FROM themes WHERE id IN (SELECT themeId FROM words WHERE isInBasket = 1)")
+    fun getBasketThemes(): Flow<List<ThemeEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertThemes(themes: List<ThemeEntity>)
 

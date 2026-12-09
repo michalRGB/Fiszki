@@ -6,6 +6,7 @@ import com.michal.fiszki.data.ThemeProgressEntity
 import com.michal.fiszki.model.Theme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 class ThemeRepository(private val dao: ThemeDao) {
 
@@ -35,6 +36,10 @@ class ThemeRepository(private val dao: ThemeDao) {
 
     suspend fun getAllThemesSuspend(): List<ThemeEntity> {
         return dao.getAllThemesSuspend()
+    }
+
+    fun getBasketThemeNames(): Flow<Map<Int, String>> {
+        return dao.getBasketThemes().map { themes -> themes.associate { it.id to it.name } }
     }
 
     fun getProgressForTheme(themeId: Int): Flow<List<ThemeProgressEntity>> {

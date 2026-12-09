@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
@@ -73,7 +74,8 @@ fun FlashcardScreen(
     volumeDownEvents: kotlinx.coroutines.flow.SharedFlow<Unit>? = null,
     volumeUpEvents: kotlinx.coroutines.flow.SharedFlow<Unit>? = null,
     skipEvents: kotlinx.coroutines.flow.SharedFlow<Unit>? = null,
-    onVolumeControlsChanged: (Boolean) -> Unit = {}
+    onVolumeControlsChanged: (Boolean) -> Unit = {},
+    basketThemeNames: Map<Int, String> = emptyMap()
 ) {
     val wordsById = remember(words, allWords) { (words + allWords).associateBy { it.id } }
     val wordListSaver = listSaver(
@@ -116,6 +118,11 @@ fun FlashcardScreen(
     val currentWord = if (currentIndex < currentWords.size) currentWords[currentIndex] else null
     val unlearnedWords = allWords.filter { word ->
         (if (isBasket) word.basketStatus else word.status) != LearningStatus.LEARNED
+    }
+
+    fun basketLabel(word: Word): String? {
+        if (!isBasket) return null
+        return word.subtheme?.takeIf { it.isNotBlank() } ?: basketThemeNames[word.themeId]
     }
 
     fun clearTransitionState() {
@@ -361,6 +368,7 @@ fun FlashcardScreen(
                                 Flashcard(
                                     key = nextIndex,
                                     word = currentWords[nextIndex],
+                                    themeLabel = basketLabel(currentWords[nextIndex]),
                                     showTranslation = false,
                                     isTestMode = isTestMode,
                                     isFlipped = isFlipped,
@@ -377,6 +385,7 @@ fun FlashcardScreen(
                                 Flashcard(
                                     key = currentIndex,
                                     word = currentWord,
+                                    themeLabel = basketLabel(currentWord),
                                     modifier = Modifier.zIndex(1f),
                                     showTranslation = showTranslation,
                                     isTestMode = isTestMode,
@@ -398,6 +407,7 @@ fun FlashcardScreen(
                                 Flashcard(
                                     key = exitingCard.id,
                                     word = exitingCard.word,
+                                    themeLabel = basketLabel(exitingCard.word),
                                     modifier = Modifier.zIndex(2f),
                                     showTranslation = exitingCard.showTranslation,
                                     isTestMode = isTestMode,
@@ -559,7 +569,8 @@ fun Flashcard(
     exitTargetX: Float? = null,
     exitTargetY: Float? = null,
     animationDurationMillis: Int = 500,
-    onAnimationComplete: () -> Unit = {}
+    onAnimationComplete: () -> Unit = {},
+    themeLabel: String? = null
 ) {
     val offsetX = remember(word, key) { Animatable(initialOffsetX) }
     val offsetY = remember(word, key) { Animatable(initialOffsetY) }
@@ -758,6 +769,20 @@ fun Flashcard(
                     .offset(y = if (isRevealed) wordOffset + 48.dp else 0.dp)
                     .alpha(backAlpha)
             )
+
+            if (themeLabel != null) {
+                Text(
+                    text = themeLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = frontColor,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+            }
         }
     }
 }
